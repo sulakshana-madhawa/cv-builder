@@ -54,8 +54,16 @@
     .editor h2 {
       font-size: 15px; margin: 16px 0 10px; color: #0f172a;
       border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .editor h2:first-child { margin-top: 0; }
+    .toggle-label {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; color: #475569; cursor: pointer;
+    }
+    .toggle-label input { accent-color: #2563eb; cursor: pointer; }
+    .section-body.hidden-section { display: none; }
+
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 3px; }
     .field input, .field textarea, .field select {
@@ -110,6 +118,7 @@
     .cv-photo.visible { display: block; }
 
     .cv-section { margin-bottom: 18px; }
+    .cv-section.is-hidden { display: none !important; }
     .cv-section h3 {
       font-size: 13px; text-transform: uppercase; letter-spacing: 1px;
       color: var(--primary); border-bottom: 1px solid var(--border);
@@ -202,28 +211,58 @@
       <div class="field"><label>Phone</label><input id="phone" placeholder="+94 77 123 4567" /></div>
       <div class="field"><label>Location</label><input id="location" placeholder="Colombo, Sri Lanka" /></div>
 
-      <h2>Summary</h2>
-      <div class="field"><textarea id="summary" placeholder="Short summary about yourself..."></textarea></div>
+      <h2>
+        <span>Summary</span>
+        <label class="toggle-label"><input type="checkbox" id="toggle-summary" checked onchange="toggleSection('summary', this.checked)" /> Show</label>
+      </h2>
+      <div class="section-body" id="body-summary">
+        <div class="field"><textarea id="summary" placeholder="Short summary about yourself..."></textarea></div>
+      </div>
 
-      <h2>Work Experience</h2>
-      <div id="experienceList"></div>
-      <button type="button" class="btn-add" onclick="addItem('experience')">+ Add Experience</button>
+      <h2>
+        <span>Work Experience</span>
+        <label class="toggle-label"><input type="checkbox" id="toggle-experience" checked onchange="toggleSection('experience', this.checked)" /> Show</label>
+      </h2>
+      <div class="section-body" id="body-experience">
+        <div id="experienceList"></div>
+        <button type="button" class="btn-add" onclick="addItem('experience')">+ Add Experience</button>
+      </div>
 
-      <h2>Education</h2>
-      <div id="educationList"></div>
-      <button type="button" class="btn-add" onclick="addItem('education')">+ Add Education</button>
+      <h2>
+        <span>Education</span>
+        <label class="toggle-label"><input type="checkbox" id="toggle-education" checked onchange="toggleSection('education', this.checked)" /> Show</label>
+      </h2>
+      <div class="section-body" id="body-education">
+        <div id="educationList"></div>
+        <button type="button" class="btn-add" onclick="addItem('education')">+ Add Education</button>
+      </div>
 
-      <h2>Certifications</h2>
-      <div id="certificationsList"></div>
-      <button type="button" class="btn-add" onclick="addItem('certifications')">+ Add Certification</button>
+      <h2>
+        <span>Certifications</span>
+        <label class="toggle-label"><input type="checkbox" id="toggle-certifications" checked onchange="toggleSection('certifications', this.checked)" /> Show</label>
+      </h2>
+      <div class="section-body" id="body-certifications">
+        <div id="certificationsList"></div>
+        <button type="button" class="btn-add" onclick="addItem('certifications')">+ Add Certification</button>
+      </div>
 
-      <h2>Projects</h2>
-      <div id="projectsList"></div>
-      <button type="button" class="btn-add" onclick="addItem('projects')">+ Add Project</button>
+      <h2>
+        <span>Projects</span>
+        <label class="toggle-label"><input type="checkbox" id="toggle-projects" checked onchange="toggleSection('projects', this.checked)" /> Show</label>
+      </h2>
+      <div class="section-body" id="body-projects">
+        <div id="projectsList"></div>
+        <button type="button" class="btn-add" onclick="addItem('projects')">+ Add Project</button>
+      </div>
 
-      <h2>Skills</h2>
-      <div id="skillsList"></div>
-      <button type="button" class="btn-add" onclick="addSkill()">+ Add Skill</button>
+      <h2>
+        <span>Skills</span>
+        <label class="toggle-label"><input type="checkbox" id="toggle-skills" checked onchange="toggleSection('skills', this.checked)" /> Show</label>
+      </h2>
+      <div class="section-body" id="body-skills">
+        <div id="skillsList"></div>
+        <button type="button" class="btn-add" onclick="addSkill()">+ Add Skill</button>
+      </div>
     </div>
 
     <div class="preview-wrapper">
@@ -239,11 +278,11 @@
               <span id="p-location-side">City, Sri Lanka</span>
             </div>
           </div>
-          <div class="cv-section cv-side-extra">
+          <div class="cv-section cv-side-extra" id="sec-skills-side">
             <h3>Skills</h3>
             <div id="p-skills-side" class="skill-tags"></div>
           </div>
-          <div class="cv-section cv-side-extra">
+          <div class="cv-section cv-side-extra" id="sec-certifications-side">
             <h3>Certifications</h3>
             <div id="p-cert-side"></div>
           </div>
@@ -263,32 +302,32 @@
             <img id="p-photo" class="cv-photo" alt="Profile Photo" />
           </div>
 
-          <div class="cv-section">
+          <div class="cv-section" id="sec-summary">
             <h3>Summary</h3>
-            <div class="cv-text" id="p-summary">Write a brief summary about your experience and career goals.</div>
+            <div class="cv-text" id="p-summary"></div>
           </div>
 
-          <div class="cv-section">
+          <div class="cv-section" id="sec-experience">
             <h3>Work Experience</h3>
             <div id="p-experience"></div>
           </div>
 
-          <div class="cv-section">
+          <div class="cv-section" id="sec-education">
             <h3>Education</h3>
             <div id="p-education"></div>
           </div>
 
-          <div class="cv-section cv-main-extra">
+          <div class="cv-section cv-main-extra" id="sec-certifications">
             <h3>Certifications</h3>
             <div id="p-certifications"></div>
           </div>
 
-          <div class="cv-section">
+          <div class="cv-section" id="sec-projects">
             <h3>Projects</h3>
             <div id="p-projects"></div>
           </div>
 
-          <div class="cv-section cv-main-extra">
+          <div class="cv-section cv-main-extra" id="sec-skills">
             <h3>Skills</h3>
             <div id="p-skills" class="skill-tags"></div>
           </div>
@@ -298,15 +337,15 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'cv_builder_data_v5';
+    const STORAGE_KEY = 'cv_builder_data_v6';
     const basicFields = ['name', 'title', 'email', 'phone', 'location', 'summary'];
+    const allSections = ['summary', 'experience', 'education', 'certifications', 'projects', 'skills'];
     const defaults = {
       name: 'Your Name',
       title: 'Your Job Title',
       email: 'email@example.com',
       phone: '+94 7X XXX XXXX',
-      location: 'City, Sri Lanka',
-      summary: 'Write a brief summary about your experience and career goals.'
+      location: 'City, Sri Lanka'
     };
 
     const themes = [
@@ -323,10 +362,20 @@
       projects: () => ({ name: '', stack: '', details: '' })
     };
 
+    const defaultVisibility = () => ({
+      summary: true,
+      experience: true,
+      education: true,
+      certifications: true,
+      projects: true,
+      skills: true
+    });
+
     let state = {
       format: 'classic',
       theme: 'navy',
       photo: '',
+      visibility: defaultVisibility(),
       basic: {},
       experience: [emptyTemplates.experience()],
       education: [emptyTemplates.education()],
@@ -337,6 +386,29 @@
 
     function escapeHtml(str = '') {
       return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function toggleSection(section, isVisible) {
+      state.visibility[section] = isVisible;
+      const body = document.getElementById('body-' + section);
+      if (body) body.classList.toggle('hidden-section', !isVisible);
+      renderPreview();
+      saveState();
+    }
+
+    function applyVisibilityToggles() {
+      allSections.forEach(sec => {
+        const checked = state.visibility[sec] !== false;
+        const cb = document.getElementById('toggle-' + sec);
+        if (cb) cb.checked = checked;
+        const body = document.getElementById('body-' + sec);
+        if (body) body.classList.toggle('hidden-section', !checked);
+      });
+    }
+
+    function setSectionHidden(id, hide) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('is-hidden', hide);
     }
 
     function renderThemeButtons() {
@@ -389,8 +461,7 @@
       renderEditors();
       renderPreview();
       saveState();
-      const containerId = section + 'List';
-      const lastCard = document.querySelector(`#${containerId} .entry-card:last-child input`);
+      const lastCard = document.querySelector(`#${section}List .entry-card:last-child input`);
       if (lastCard) {
         lastCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         lastCard.focus();
@@ -505,21 +576,14 @@
     }
 
     function renderPreview() {
-      basicFields.forEach(id => {
-        const text = (state.basic[id] || '').trim() || defaults[id];
-        const el = document.getElementById('p-' + id);
-        if (el) el.textContent = text;
-      });
-
       const setText = (id, key) => {
         const el = document.getElementById(id);
-        if (el) el.textContent = (state.basic[key] || '').trim() || defaults[key];
+        if (el) el.textContent = (state.basic[key] || '').trim() || defaults[key] || '';
       };
-      setText('p-name-side', 'name');
-      setText('p-title-side', 'title');
-      setText('p-email-side', 'email');
-      setText('p-phone-side', 'phone');
-      setText('p-location-side', 'location');
+      ['name', 'title', 'email', 'phone', 'location'].forEach(k => {
+        setText('p-' + k, k);
+        setText('p-' + k + '-side', k);
+      });
 
       ['p-photo', 'p-photo-side'].forEach(id => {
         const img = document.getElementById(id);
@@ -533,66 +597,79 @@
         }
       });
 
+      // Summary (auto-hide when empty or toggled off)
+      const summaryVal = (state.basic.summary || '').trim();
+      const showSummary = state.visibility.summary !== false && summaryVal.length > 0;
+      setSectionHidden('sec-summary', !showSummary);
+      document.getElementById('p-summary').textContent = summaryVal;
+
+      // Experience
       const expItems = state.experience.filter(e => e.role || e.company || e.period || e.details);
-      document.getElementById('p-experience').innerHTML = expItems.length
-        ? expItems.map(e => `
-            <div class="cv-item">
-              <div class="cv-item-head">
-                <span>${escapeHtml(e.role || 'Role')}</span>
-                <span class="cv-item-period">${escapeHtml(e.period)}</span>
-              </div>
-              ${e.company ? `<div class="cv-item-sub">${escapeHtml(e.company)}</div>` : ''}
-              ${e.details ? `<div class="cv-text" style="margin-top:4px;">${escapeHtml(e.details)}</div>` : ''}
-            </div>
-          `).join('')
-        : '<div class="cv-text">Add your previous job roles and achievements.</div>';
+      const showExp = state.visibility.experience !== false && expItems.length > 0;
+      setSectionHidden('sec-experience', !showExp);
+      document.getElementById('p-experience').innerHTML = expItems.map(e => `
+        <div class="cv-item">
+          <div class="cv-item-head">
+            <span>${escapeHtml(e.role || 'Role')}</span>
+            <span class="cv-item-period">${escapeHtml(e.period)}</span>
+          </div>
+          ${e.company ? `<div class="cv-item-sub">${escapeHtml(e.company)}</div>` : ''}
+          ${e.details ? `<div class="cv-text" style="margin-top:4px;">${escapeHtml(e.details)}</div>` : ''}
+        </div>
+      `).join('');
 
+      // Education
       const eduItems = state.education.filter(e => e.qualification || e.institute || e.period || e.details);
-      document.getElementById('p-education').innerHTML = eduItems.length
-        ? eduItems.map(e => `
-            <div class="cv-item">
-              <div class="cv-item-head">
-                <span>${escapeHtml(e.qualification || 'Qualification')}</span>
-                <span class="cv-item-period">${escapeHtml(e.period)}</span>
-              </div>
-              ${e.institute ? `<div class="cv-item-sub">${escapeHtml(e.institute)}</div>` : ''}
-              ${e.details ? `<div class="cv-text" style="margin-top:3px;">${escapeHtml(e.details)}</div>` : ''}
-            </div>
-          `).join('')
-        : '<div class="cv-text">Add your academic qualifications.</div>';
+      const showEdu = state.visibility.education !== false && eduItems.length > 0;
+      setSectionHidden('sec-education', !showEdu);
+      document.getElementById('p-education').innerHTML = eduItems.map(e => `
+        <div class="cv-item">
+          <div class="cv-item-head">
+            <span>${escapeHtml(e.qualification || 'Qualification')}</span>
+            <span class="cv-item-period">${escapeHtml(e.period)}</span>
+          </div>
+          ${e.institute ? `<div class="cv-item-sub">${escapeHtml(e.institute)}</div>` : ''}
+          ${e.details ? `<div class="cv-text" style="margin-top:3px;">${escapeHtml(e.details)}</div>` : ''}
+        </div>
+      `).join('');
 
+      // Certifications
       const certItems = state.certifications.filter(c => c.title || c.issuer || c.year);
-      const certHtml = certItems.length
-        ? certItems.map(c => `
-            <div class="cv-item">
-              <div class="cv-item-head">
-                <span>${escapeHtml(c.title || 'Certification')}</span>
-                <span class="cv-item-period">${escapeHtml(c.year)}</span>
-              </div>
-              ${c.issuer ? `<div class="cv-item-sub">${escapeHtml(c.issuer)}</div>` : ''}
-            </div>
-          `).join('')
-        : '<div class="cv-text">Add certifications or credentials.</div>';
+      const showCert = state.visibility.certifications !== false && certItems.length > 0;
+      setSectionHidden('sec-certifications', !showCert);
+      setSectionHidden('sec-certifications-side', !showCert);
+      const certHtml = certItems.map(c => `
+        <div class="cv-item">
+          <div class="cv-item-head">
+            <span>${escapeHtml(c.title || 'Certification')}</span>
+            <span class="cv-item-period">${escapeHtml(c.year)}</span>
+          </div>
+          ${c.issuer ? `<div class="cv-item-sub">${escapeHtml(c.issuer)}</div>` : ''}
+        </div>
+      `).join('');
       document.getElementById('p-certifications').innerHTML = certHtml;
       document.getElementById('p-cert-side').innerHTML = certHtml;
 
+      // Projects
       const projItems = state.projects.filter(p => p.name || p.stack || p.details);
-      document.getElementById('p-projects').innerHTML = projItems.length
-        ? projItems.map(p => `
-            <div class="cv-item">
-              <div class="cv-item-head">
-                <span>${escapeHtml(p.name || 'Project')}</span>
-                <span class="cv-item-period">${escapeHtml(p.stack)}</span>
-              </div>
-              ${p.details ? `<div class="cv-text" style="margin-top:3px;">${escapeHtml(p.details)}</div>` : ''}
-            </div>
-          `).join('')
-        : '<div class="cv-text">Add notable projects.</div>';
+      const showProj = state.visibility.projects !== false && projItems.length > 0;
+      setSectionHidden('sec-projects', !showProj);
+      document.getElementById('p-projects').innerHTML = projItems.map(p => `
+        <div class="cv-item">
+          <div class="cv-item-head">
+            <span>${escapeHtml(p.name || 'Project')}</span>
+            <span class="cv-item-period">${escapeHtml(p.stack)}</span>
+          </div>
+          ${p.details ? `<div class="cv-text" style="margin-top:3px;">${escapeHtml(p.details)}</div>` : ''}
+        </div>
+      `).join('');
 
+      // Skills
       const skillItems = state.skills.map(s => String(s || '').trim()).filter(Boolean);
-      const skillsHtml = skillItems.length
-        ? skillItems.map(s => `<span class="skill-tag">${escapeHtml(s)}</span>`).join('')
-        : '<div class="cv-text">Add your skills.</div>';
+      const showSkills = state.visibility.skills !== false && skillItems.length > 0;
+      setSectionHidden('sec-skills', !showSkills);
+      setSectionHidden('sec-skills-side', !showSkills);
+      const skillsHtml = skillItems.map(s => `<span class="skill-tag">${escapeHtml(s)}</span>`).join('');
       document.getElementById('p-skills').innerHTML = skillsHtml;
       document.getElementById('p-skills-side').innerHTML = skillsHtml;
     }
@@ -611,6 +688,7 @@
             format: saved.format || 'classic',
             theme: saved.theme || 'navy',
             photo: saved.photo || '',
+            visibility: { ...defaultVisibility(), ...(saved.visibility || {}) },
             basic: saved.basic || {},
             experience: Array.isArray(saved.experience) && saved.experience.length ? saved.experience : [emptyTemplates.experience()],
             education: Array.isArray(saved.education) && saved.education.length ? saved.education : [emptyTemplates.education()],
@@ -630,6 +708,7 @@
           saveState();
         });
       });
+      applyVisibilityToggles();
       renderThemeButtons();
       setTheme(state.theme);
       setFormat(state.format);
@@ -644,6 +723,7 @@
         format: 'classic',
         theme: 'navy',
         photo: '',
+        visibility: defaultVisibility(),
         basic: {},
         experience: [emptyTemplates.experience()],
         education: [emptyTemplates.education()],
@@ -653,6 +733,7 @@
       };
       document.getElementById('photoInput').value = '';
       basicFields.forEach(id => document.getElementById(id).value = '');
+      applyVisibilityToggles();
       renderThemeButtons();
       setTheme('navy');
       setFormat('classic');
