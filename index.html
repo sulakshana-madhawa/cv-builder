@@ -232,8 +232,8 @@
       <button type="button" class="btn-secondary" id="authBtn">Login with Google</button>
       <button type="button" class="btn-secondary" onclick="openTemplateModal()">🎨 Templates (100)</button>
       <button type="button" class="btn-secondary" onclick="resetForm()">Clear</button>
-      <button type="button" class="btn-premium" onclick="openTemplateModal()">⭐ Premium</button>
-      <button type="button" class="btn-primary" onclick="window.print()">Download PDF</button>
+      <button type="button" class="btn-premium" onclick="handlePremiumButton()">⭐ Pro ($1.50)</button>
+      <button type="button" class="btn-primary" onclick="handleDownloadPdf()">Download PDF</button>
     </div>
   </header>
 
@@ -422,6 +422,15 @@
     window.currentUser = null;
     window.isPremiumUser = false;
 
+    const PAYHERE_CONFIG = {
+      checkoutUrl: 'https://sandbox.payhere.lk/pay/checkout',
+      merchantId: 'YOUR_SANDBOX_MERCHANT_ID',
+      notifyUrl: 'https://YOUR-REGION-cv-builder-lk.cloudfunctions.net/payhereNotify',
+      currency: 'LKR',
+      amountLkr: '450.00', // Update to match current ~$1.50 LKR rate
+      priceUsdLabel: '$1.50'
+    };
+
     const CV_LAYOUTS = [
       { id: 'classic', label: 'Classic Header' },
       { id: 'sidebar-left', label: 'Sidebar Left' },
@@ -479,7 +488,7 @@
     }
 
     const CV_TEMPLATES = generateTemplates(100);
-    const STORAGE_KEY = 'cv_builder_data_v12';
+    const STORAGE_KEY = 'cv_builder_data_v13';
     const basicFields = ['name', 'title', 'email', 'phone', 'location', 'summary'];
     const allSections = ['summary', 'experience', 'education', 'certifications', 'projects', 'skills'];
     const defaults = {
@@ -525,6 +534,10 @@
       return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
+    function getActiveTemplate() {
+      return CV_TEMPLATES.find(t => t.id === state.templateId) || CV_TEMPLATES[0];
+    }
+
     function openTemplateModal() {
       renderTemplateGrid();
       document.getElementById('tplModal').classList.add('open');
@@ -553,7 +566,7 @@
           </div>
           <div class="tpl-meta">
             <strong style="font-size:12.5px;color:#0f172a;">${escapeHtml(t.name)}</strong>
-            <span class="badge ${t.tier === 'free' ? 'badge-free' : 'badge-premium'}">${t.tier}</span>
+            <span class="badge ${t.tier === 'free' ? 'badge-free' : 'badge-premium'}">${t.tier === 'premium' ? 'pro $1.50' : 'free'}</span>
           </div>
           <span style="font-size:11px;color:#64748b;">${escapeHtml(t.fontLabel)}</span>
         </button>
@@ -570,20 +583,10 @@
       saveState();
     }
 
+    // Premium templates can be previewed and edited freely; payment is checked on Download PDF
     function applyTemplateById(id) {
       const tpl = CV_TEMPLATES.find(t => t.id === id);
       if (!tpl) return;
-
-      if (tpl.tier === 'premium') {
-        if (!window.currentUser) {
-          alert('Please Login with Google first to use Premium templates.');
-          return;
-        }
-        if (!window.isPremiumUser) {
-          alert(`#${tpl.number} ${tpl.name} requires Premium. PayHere checkout will be connected next!`);
-          return;
-        }
-      }
 
       state.templateId = tpl.id;
       state.fontFamily = tpl.fontFamily;
@@ -600,9 +603,93 @@
     }
 
     function updateActiveTemplateBanner(tpl) {
-      const active = tpl || CV_TEMPLATES.find(t => t.id === state.templateId) || CV_TEMPLATES[0];
+      const active = tpl || getActiveTemplate();
+      const suffix = active.tier === 'premium'
+        ? (window.isPremiumUser ? 'PRO UNLOCKED' : `TRY FREE · ${PAYHERE_CONFIG.priceUsdLabel} TO PDF`)
+        : 'FREE';
       document.getElementById('activeTplLabel').textContent = `#${active.number} - ${active.name}`;
-      document.getElementById('activeTplMeta').textContent = `${active.tier.toUpperCase()} · ${active.fontLabel}`;
+      document.getElementById('activeTplMeta').textContent = `${suffix} · ${active.fontLabel}`;
+    }
+
+    function startPayHereCheckout(tpl) {
+      if (!window.currentUser) {
+        alert('Please Login with Google first.');
+        document.getElementById('authBtn')?.click();
+        return;
+      }
+
+      const returnUrl = window.location.href.split('?')[0];
+      const orderId = `${window.currentUser.uid}_${tpl ? tpl.id : 'pro'}_${Date.now()}`;
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = PAYHERE_CONFIG.checkoutUrl;
+
+      const fields = {
+        merchant_id: PAYHERE_CONFIG.merchantId,
+        return_url: returnUrl,
+        cancel_url: returnUrl,
+        notify_url: PAYHERE_CONFIG.notifyUrl,
+        order_id: orderId,
+        items: 'CV Builder Pro Templates (80)',
+        currency: PAYHERE_CONFIG.currency,
+        amount: PAYHERE_CONFIG.amountLkr,
+        first_name: (window.currentUser.displayName || 'User').split(' ')[0],
+        last_name: 'Member',
+        email: window.currentUser.email || 'user@example.com',
+        phone: '0770000000',
+        address: 'Sri Lanka',
+        city: 'Colombo',
+        country: 'Sri Lanka',
+        custom_1: window.currentUser.uid,
+        custom_2: tpl ? tpl.id : 'pro_all'
+      };
+
+      Object.entries(fields).forEach(([k, v]) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = k;
+        input.value = v;
+        form.appendChild(input);
+      });
+
+      document.body.appendChild(form);
+      form.submit();
+    }
+
+    function handlePremiumButton() {
+      if (!window.currentUser) {
+        alert('Please Login with Google first.');
+        document.getElementById('authBtn')?.click();
+        return;
+      }
+      if (window.isPremiumUser) {
+        alert('ඔයාගේ account එක දැනටමත් Pro unlocked.');
+        openTemplateModal();
+        return;
+      }
+      if (confirm(`Upgrade to Pro (${PAYHERE_CONFIG.priceUsdLabel} / ${PAYHERE_CONFIG.amountLkr} ${PAYHERE_CONFIG.currency}) via PayHere Sandbox?`)) {
+        startPayHereCheckout(getActiveTemplate());
+      }
+    }
+
+    function handleDownloadPdf() {
+      if (!window.currentUser) {
+        alert('CV එක download කරන්න කලින් Google account එකෙන් Login වෙන්න.');
+        document.getElementById('authBtn')?.click();
+        return;
+      }
+
+      const tpl = getActiveTemplate();
+      if (tpl && tpl.tier === 'premium' && !window.isPremiumUser) {
+        const ok = confirm(
+          `#${tpl.number} ${tpl.name} (${PAYHERE_CONFIG.priceUsdLabel} Premium)\n` +
+          `Preview/edit කරන්න පුළුවන්, ඒත් PDF download කරන්න PayHere payment එක කරන්න.\nProceed to PayHere Sandbox?`
+        );
+        if (ok) startPayHereCheckout(tpl);
+        return;
+      }
+
+      window.print();
     }
 
     function toggleSection(section, isVisible) {
@@ -964,7 +1051,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyAQ8HopRQmqd8rfMDsCwXMLzePE-BgIdPY",
+      apiKey: "YOUR_API_KEY",
       authDomain: "cv-builder-lk.firebaseapp.com",
       projectId: "cv-builder-lk",
       storageBucket: "cv-builder-lk.firebasestorage.app",
@@ -1010,6 +1097,7 @@
       if (!user) {
         window.isPremiumUser = false;
         authBtn.textContent = "Login with Google";
+        updateActiveTemplateBanner();
         return;
       }
 
@@ -1021,6 +1109,7 @@
         window.isPremiumUser = false;
       }
       authBtn.textContent = window.isPremiumUser ? "⭐ Pro" : "Free User";
+      updateActiveTemplateBanner();
     });
   </script>
 </body>
