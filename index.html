@@ -35,8 +35,7 @@
     }
     .btn-add:hover { background: #dbeafe; }
     .btn-remove {
-      background: #fee2e2; color: #b91c1c; padding: 3px 8px; font-size: 12px;
-      border-radius: 4px;
+      background: #fee2e2; color: #b91c1c; padding: 3px 8px; font-size: 12px; border-radius: 4px;
     }
     .btn-mini {
       background: #e2e8f0; color: #0f172a; padding: 5px 10px; font-size: 12px; margin-top: 6px;
@@ -213,7 +212,6 @@
 
     .cv-paper.format-classic .cv-side,
     .cv-paper.format-ats .cv-side { display: none; }
-
     .cv-paper.format-classic .cv-side-extra,
     .cv-paper.format-ats .cv-side-extra { display: none; }
     .cv-paper.format-sidebar .cv-main-extra { display: none; }
@@ -231,10 +229,10 @@
   <header>
     <h1>⚡ CV Builder</h1>
     <div class="actions">
-      <button class="btn-secondary" onclick="openTemplateModal()">🎨 Templates (100)</button>
-      <button class="btn-secondary" onclick="resetForm()">Clear</button>
-      <button class="btn-premium" onclick="alert('Premium Templates & PayHere checkout will be added in Phase 2!')">⭐ Premium</button>
-      <button class="btn-primary" onclick="window.print()">Download PDF</button>
+      <button type="button" class="btn-secondary" onclick="openTemplateModal()">🎨 Templates (100)</button>
+      <button type="button" class="btn-secondary" onclick="resetForm()">Clear</button>
+      <button type="button" class="btn-premium" onclick="alert('Premium Templates & PayHere checkout will be added in Phase 2!')">⭐ Premium</button>
+      <button type="button" class="btn-primary" onclick="window.print()">Download PDF</button>
     </div>
   </header>
 
@@ -419,9 +417,66 @@
     </div>
   </div>
 
-  <script src="./templates.js"></script>
   <script>
-    const STORAGE_KEY = 'cv_builder_data_v9';
+    // Built-in 100 Templates Generator (No external templates.js needed!)
+    const CV_LAYOUTS = [
+      { id: 'classic', label: 'Classic Header' },
+      { id: 'sidebar-left', label: 'Sidebar Left' },
+      { id: 'ats-clean', label: 'ATS Compact' },
+      { id: 'sidebar-right', label: 'Sidebar Right' },
+      { id: 'split-banner', label: 'Split Banner' },
+      { id: 'timeline', label: 'Timeline CV' },
+      { id: 'editorial', label: 'Editorial Serif' },
+      { id: 'minimal-grid', label: 'Minimal Grid' }
+    ];
+
+    const CV_COLORS = [
+      { id: 'navy', label: 'Navy', primary: '#0f172a', accent: '#2563eb' },
+      { id: 'emerald', label: 'Emerald', primary: '#064e3b', accent: '#059669' },
+      { id: 'crimson', label: 'Crimson', primary: '#450a0a', accent: '#dc2626' },
+      { id: 'indigo', label: 'Indigo', primary: '#1e1b4b', accent: '#4f46e5' },
+      { id: 'slate', label: 'Slate', primary: '#1e293b', accent: '#475569' },
+      { id: 'teal', label: 'Teal', primary: '#134e4a', accent: '#0d9488' },
+      { id: 'amber', label: 'Amber', primary: '#451a03', accent: '#d97706' },
+      { id: 'burgundy', label: 'Burgundy', primary: '#4c0519', accent: '#e11d48' },
+      { id: 'forest', label: 'Forest', primary: '#14532d', accent: '#16a34a' },
+      { id: 'charcoal', label: 'Charcoal', primary: '#18181b', accent: '#52525b' }
+    ];
+
+    const CV_FONTS = [
+      { id: 'sans', label: 'Modern Sans', family: "'Segoe UI', Arial, sans-serif" },
+      { id: 'serif', label: 'Executive Serif', family: "Georgia, 'Times New Roman', serif" },
+      { id: 'clean', label: 'Clean System', family: "system-ui, -apple-system, sans-serif" }
+    ];
+
+    function generateTemplates(count = 100) {
+      const list = [];
+      let index = 1;
+      for (const layout of CV_LAYOUTS) {
+        for (const color of CV_COLORS) {
+          for (const font of CV_FONTS) {
+            if (list.length >= count) return list;
+            list.push({
+              id: `tpl-${String(index).padStart(3, '0')}`,
+              number: index,
+              name: `${layout.label} · ${color.label}`,
+              layout: layout.id,
+              colorId: color.id,
+              primary: color.primary,
+              accent: color.accent,
+              fontLabel: font.label,
+              fontFamily: font.family,
+              tier: index <= 20 ? 'free' : 'premium'
+            });
+            index++;
+          }
+        }
+      }
+      return list;
+    }
+
+    const CV_TEMPLATES = generateTemplates(100);
+    const STORAGE_KEY = 'cv_builder_data_v10';
     const basicFields = ['name', 'title', 'email', 'phone', 'location', 'summary'];
     const allSections = ['summary', 'experience', 'education', 'certifications', 'projects', 'skills'];
     const defaults = {
@@ -432,14 +487,7 @@
       location: 'City, Sri Lanka'
     };
 
-    const themes = [
-      { id: 'navy', label: 'Navy', primary: '#0f172a', accent: '#2563eb' },
-      { id: 'emerald', label: 'Emerald', primary: '#064e3b', accent: '#059669' },
-      { id: 'crimson', label: 'Crimson', primary: '#450a0a', accent: '#dc2626' },
-      { id: 'indigo', label: 'Indigo', primary: '#1e1b4b', accent: '#4f46e5' },
-      { id: 'slate', label: 'Slate', primary: '#1e293b', accent: '#475569' },
-      { id: 'teal', label: 'Teal', primary: '#134e4a', accent: '#0d9488' }
-    ];
+    const themes = CV_COLORS.slice(0, 6);
 
     const emptyTemplates = {
       experience: () => ({ role: '', company: '', period: '', details: '' }),
@@ -449,12 +497,7 @@
     };
 
     const defaultVisibility = () => ({
-      summary: true,
-      experience: true,
-      education: true,
-      certifications: true,
-      projects: true,
-      skills: true
+      summary: true, experience: true, education: true, certifications: true, projects: true, skills: true
     });
 
     let state = {
@@ -490,14 +533,13 @@
 
     function renderTemplateGrid() {
       const grid = document.getElementById('tplGrid');
-      const templates = Array.isArray(window.CV_TEMPLATES) ? window.CV_TEMPLATES : [];
-      const filter = document.getElementById('tplFilter')?.value || 'all';
-      const q = (document.getElementById('tplSearch')?.value || '').trim().toLowerCase();
+      const filter = document.getElementById('tplFilter').value || 'all';
+      const q = (document.getElementById('tplSearch').value || '').trim().toLowerCase();
 
-      const filtered = templates.filter(t => {
+      const filtered = CV_TEMPLATES.filter(t => {
         if (filter !== 'all' && t.tier !== filter) return false;
         if (!q) return true;
-        return `${t.number}${t.name} ${t.fontLabel}${t.tier}`.toLowerCase().includes(q);
+        return `${t.number} ${t.name} ${t.fontLabel} ${t.tier}`.toLowerCase().includes(q);
       });
 
       grid.innerHTML = filtered.map(t => `
@@ -526,11 +568,11 @@
     }
 
     function applyTemplateById(id) {
-      const tpl = (window.CV_TEMPLATES || []).find(t => t.id === id);
+      const tpl = CV_TEMPLATES.find(t => t.id === id);
       if (!tpl) return;
 
       if (tpl.tier === 'premium') {
-        alert(`#${tpl.number}${tpl.name} is a Premium template. PayHere + Supabase unlock will be wired next.`);
+        alert(`#${tpl.number} ${tpl.name} is a Premium template. PayHere + Supabase unlock will be wired next.`);
         return;
       }
 
@@ -549,19 +591,14 @@
     }
 
     function updateActiveTemplateBanner(tpl) {
-      const active = tpl || (window.CV_TEMPLATES || []).find(t => t.id === state.templateId);
-      const labelEl = document.getElementById('activeTplLabel');
-      const metaEl = document.getElementById('activeTplMeta');
-      if (active && labelEl && metaEl) {
-        labelEl.textContent = `#${active.number} -${active.name}`;
-        metaEl.textContent = `${active.tier.toUpperCase()} ·${active.fontLabel}`;
-      }
+      const active = tpl || CV_TEMPLATES.find(t => t.id === state.templateId) || CV_TEMPLATES[0];
+      document.getElementById('activeTplLabel').textContent = `#${active.number} - ${active.name}`;
+      document.getElementById('activeTplMeta').textContent = `${active.tier.toUpperCase()} · ${active.fontLabel}`;
     }
 
     function toggleSection(section, isVisible) {
       state.visibility[section] = isVisible;
-      const body = document.getElementById('body-' + section);
-      if (body) body.classList.toggle('hidden-section', !isVisible);
+      document.getElementById('body-' + section).classList.toggle('hidden-section', !isVisible);
       renderPreview();
       saveState();
     }
@@ -569,10 +606,8 @@
     function applyVisibilityToggles() {
       allSections.forEach(sec => {
         const checked = state.visibility[sec] !== false;
-        const cb = document.getElementById('toggle-' + sec);
-        if (cb) cb.checked = checked;
-        const body = document.getElementById('body-' + sec);
-        if (body) body.classList.toggle('hidden-section', !checked);
+        document.getElementById('toggle-' + sec).checked = checked;
+        document.getElementById('body-' + sec).classList.toggle('hidden-section', !checked);
       });
     }
 
@@ -596,7 +631,37 @@
 
     function setFormat(format) {
       state.format = format;
-      document.getElementById('cvPreview').className = `cv-paper format-${format}`; document.getElementById('formatSelect').value = format; renderPreview(); saveState(); }  function handlePhoto(e) { const file = e.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { state.photo = reader.result; renderPreview(); saveState(); }; reader.readAsDataURL(file); }  function removePhoto() { state.photo = ''; document.getElementById('photoInput').value = ''; renderPreview(); saveState(); }  function addItem(section) { if (!Array.isArray(state[section])) state[section] = []; state[section].push(emptyTemplates[section]()); renderEditors(); renderPreview(); saveState(); const containerId = section + 'List'; const lastCard = document.querySelector(`#${containerId} .entry-card:last-child input`);
+      document.getElementById('cvPreview').className = `cv-paper format-${format}`;
+      document.getElementById('formatSelect').value = format;
+      renderPreview();
+      saveState();
+    }
+
+    function handlePhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.photo = reader.result;
+        renderPreview();
+        saveState();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto() {
+      state.photo = '';
+      document.getElementById('photoInput').value = '';
+      renderPreview();
+      saveState();
+    }
+
+    function addItem(section) {
+      state[section].push(emptyTemplates[section]());
+      renderEditors();
+      renderPreview();
+      saveState();
+      const lastCard = document.querySelector(`#${section}List .entry-card:last-child input`);
       if (lastCard) {
         lastCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         lastCard.focus();
@@ -618,7 +683,6 @@
     }
 
     function addSkill() {
-      if (!Array.isArray(state.skills)) state.skills = [];
       state.skills.push('');
       renderEditors();
       renderPreview();
@@ -685,4 +749,198 @@
           <div class="field"><label>Certificate Name</label><input value="${escapeHtml(c.title)}" oninput="updateItem('certifications', ${i}, 'title', this.value)" placeholder="e.g. Critical Infrastructure Protection" /></div>
           <div class="grid-2">
             <div class="field"><label>Issuer</label><input value="${escapeHtml(c.issuer)}" oninput="updateItem('certifications', ${i}, 'issuer', this.value)" placeholder="OPSWAT Academy" /></div>
-            <div class="field"><label>Year</label><input value
+            <div class="field"><label>Year</label><input value="${escapeHtml(c.year)}" oninput="updateItem('certifications', ${i}, 'year', this.value)" placeholder="2026" /></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('projectsList').innerHTML = state.projects.map((p, i) => `
+        <div class="entry-card">
+          <div class="entry-card-top">
+            <span>Project #${i + 1}</span>
+            <button type="button" class="btn-remove" onclick="removeItem('projects', ${i})">✕</button>
+          </div>
+          <div class="field"><label>Project Title</label><input value="${escapeHtml(p.name)}" oninput="updateItem('projects', ${i}, 'name', this.value)" placeholder="e.g. Enterprise OS Patching SOP" /></div>
+          <div class="field"><label>Tools / Role</label><input value="${escapeHtml(p.stack)}" oninput="updateItem('projects', ${i}, 'stack', this.value)" placeholder="WSUS, Intune, PowerShell" /></div>
+          <div class="field"><label>Description</label><textarea oninput="updateItem('projects', ${i}, 'details', this.value)" placeholder="Short summary of what you built or implemented...">${escapeHtml(p.details)}</textarea></div>
+        </div>
+      `).join('');
+
+      document.getElementById('skillsList').innerHTML = state.skills.map((s, i) => `
+        <div class="skill-row">
+          <input value="${escapeHtml(s)}" oninput="updateSkill(${i}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();addSkill();}" placeholder="e.g. Active Directory, Nmap, Linux" />
+          <button type="button" class="btn-remove" onclick="removeSkill(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderPreview() {
+      const setText = (id, key) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = (state.basic[key] || '').trim() || defaults[key] || '';
+      };
+      ['name', 'title', 'email', 'phone', 'location'].forEach(k => {
+        setText('p-' + k, k);
+        setText('p-' + k + '-side', k);
+      });
+
+      ['p-photo', 'p-photo-side'].forEach(id => {
+        const img = document.getElementById(id);
+        if (!img) return;
+        if (state.photo) {
+          img.src = state.photo;
+          img.classList.add('visible');
+        } else {
+          img.removeAttribute('src');
+          img.classList.remove('visible');
+        }
+      });
+
+      const summaryVal = (state.basic.summary || '').trim();
+      setSectionHidden('sec-summary', !(state.visibility.summary !== false && summaryVal.length > 0));
+      document.getElementById('p-summary').textContent = summaryVal;
+
+      const expItems = state.experience.filter(e => e.role || e.company || e.period || e.details);
+      setSectionHidden('sec-experience', !(state.visibility.experience !== false && expItems.length > 0));
+      document.getElementById('p-experience').innerHTML = expItems.map(e => `
+        <div class="cv-item">
+          <div class="cv-item-head">
+            <span>${escapeHtml(e.role || 'Role')}</span>
+            <span class="cv-item-period">${escapeHtml(e.period)}</span>
+          </div>
+          ${e.company ? `<div class="cv-item-sub">${escapeHtml(e.company)}</div>` : ''}
+          ${e.details ? `<div class="cv-text" style="margin-top:4px;">${escapeHtml(e.details)}</div>` : ''}
+        </div>
+      `).join('');
+
+      const eduItems = state.education.filter(e => e.qualification || e.institute || e.period || e.details);
+      setSectionHidden('sec-education', !(state.visibility.education !== false && eduItems.length > 0));
+      document.getElementById('p-education').innerHTML = eduItems.map(e => `
+        <div class="cv-item">
+          <div class="cv-item-head">
+            <span>${escapeHtml(e.qualification || 'Qualification')}</span>
+            <span class="cv-item-period">${escapeHtml(e.period)}</span>
+          </div>
+          ${e.institute ? `<div class="cv-item-sub">${escapeHtml(e.institute)}</div>` : ''}
+          ${e.details ? `<div class="cv-text" style="margin-top:3px;">${escapeHtml(e.details)}</div>` : ''}
+        </div>
+      `).join('');
+
+      const certItems = state.certifications.filter(c => c.title || c.issuer || c.year);
+      const showCert = state.visibility.certifications !== false && certItems.length > 0;
+      setSectionHidden('sec-certifications', !showCert);
+      setSectionHidden('sec-certifications-side', !showCert);
+      const certHtml = certItems.map(c => `
+        <div class="cv-item">
+          <div class="cv-item-head">
+            <span>${escapeHtml(c.title || 'Certification')}</span>
+            <span class="cv-item-period">${escapeHtml(c.year)}</span>
+          </div>
+          ${c.issuer ? `<div class="cv-item-sub">${escapeHtml(c.issuer)}</div>` : ''}
+        </div>
+      `).join('');
+      document.getElementById('p-certifications').innerHTML = certHtml;
+      document.getElementById('p-cert-side').innerHTML = certHtml;
+
+      const projItems = state.projects.filter(p => p.name || p.stack || p.details);
+      setSectionHidden('sec-projects', !(state.visibility.projects !== false && projItems.length > 0));
+      document.getElementById('p-projects').innerHTML = projItems.map(p => `
+        <div class="cv-item">
+          <div class="cv-item-head">
+            <span>${escapeHtml(p.name || 'Project')}</span>
+            <span class="cv-item-period">${escapeHtml(p.stack)}</span>
+          </div>
+          ${p.details ? `<div class="cv-text" style="margin-top:3px;">${escapeHtml(p.details)}</div>` : ''}
+        </div>
+      `).join('');
+
+      const skillItems = state.skills.map(s => String(s || '').trim()).filter(Boolean);
+      const showSkills = state.visibility.skills !== false && skillItems.length > 0;
+      setSectionHidden('sec-skills', !showSkills);
+      setSectionHidden('sec-skills-side', !showSkills);
+      const skillsHtml = skillItems.map(s => `<span class="skill-tag">${escapeHtml(s)}</span>`).join('');
+      document.getElementById('p-skills').innerHTML = skillsHtml;
+      document.getElementById('p-skills-side').innerHTML = skillsHtml;
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved) {
+          state = {
+            ...state,
+            ...saved,
+            visibility: { ...defaultVisibility(), ...(saved.visibility || {}) },
+            basic: saved.basic || {},
+            experience: Array.isArray(saved.experience) && saved.experience.length ? saved.experience : [emptyTemplates.experience()],
+            education: Array.isArray(saved.education) && saved.education.length ? saved.education : [emptyTemplates.education()],
+            certifications: Array.isArray(saved.certifications) && saved.certifications.length ? saved.certifications : [emptyTemplates.certifications()],
+            projects: Array.isArray(saved.projects) && saved.projects.length ? saved.projects : [emptyTemplates.projects()],
+            skills: Array.isArray(saved.skills) && saved.skills.length ? saved.skills : ['']
+          };
+        }
+      } catch (_) {}
+
+      basicFields.forEach(id => {
+        const el = document.getElementById(id);
+        el.value = state.basic[id] || '';
+        el.addEventListener('input', () => {
+          state.basic[id] = el.value;
+          renderPreview();
+          saveState();
+        });
+      });
+
+      document.documentElement.style.setProperty('--primary', state.primaryColor);
+      document.documentElement.style.setProperty('--accent', state.accentColor);
+      document.documentElement.style.setProperty('--cv-font', state.fontFamily);
+
+      applyVisibilityToggles();
+      renderThemeButtons();
+      setFormat(state.format);
+      updateActiveTemplateBanner();
+      renderEditors();
+      renderPreview();
+    }
+
+    function resetForm() {
+      if (!confirm('Clear all CV fields?')) return;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      state = {
+        templateId: 'tpl-001',
+        format: 'classic',
+        theme: 'navy',
+        primaryColor: '#0f172a',
+        accentColor: '#2563eb',
+        fontFamily: "'Segoe UI', Arial, sans-serif",
+        fontLabel: 'Modern Sans',
+        photo: '',
+        visibility: defaultVisibility(),
+        basic: {},
+        experience: [emptyTemplates.experience()],
+        education: [emptyTemplates.education()],
+        certifications: [emptyTemplates.certifications()],
+        projects: [emptyTemplates.projects()],
+        skills: ['']
+      };
+      document.getElementById('photoInput').value = '';
+      basicFields.forEach(id => document.getElementById(id).value = '');
+      document.documentElement.style.setProperty('--primary', state.primaryColor);
+      document.documentElement.style.setProperty('--accent', state.accentColor);
+      document.documentElement.style.setProperty('--cv-font', state.fontFamily);
+      applyVisibilityToggles();
+      renderThemeButtons();
+      setFormat('classic');
+      updateActiveTemplateBanner();
+      renderEditors();
+      renderPreview();
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
