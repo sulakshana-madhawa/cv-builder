@@ -8,7 +8,6 @@
     :root {
       --primary: #0f172a;
       --accent: #2563eb;
-      --accent-soft: #eff6ff;
       --border: #cbd5e1;
     }
 
@@ -36,8 +35,8 @@
     }
     .btn-add:hover { background: #dbeafe; }
     .btn-remove {
-      background: #fee2e2; color: #b91c1c; padding: 4px 8px; font-size: 12px;
-      border-radius: 4px; float: right;
+      background: #fee2e2; color: #b91c1c; padding: 3px 8px; font-size: 12px;
+      border-radius: 4px;
     }
     .btn-mini {
       background: #e2e8f0; color: #0f172a; padding: 5px 10px; font-size: 12px; margin-top: 6px;
@@ -45,8 +44,8 @@
 
     /* Layout */
     .container {
-      display: grid; grid-template-columns: 420px 1fr; gap: 24px;
-      max-width: 1340px; margin: 24px auto; padding: 0 20px;
+      display: grid; grid-template-columns: 430px 1fr; gap: 24px;
+      max-width: 1360px; margin: 24px auto; padding: 0 20px;
     }
     @media (max-width: 960px) { .container { grid-template-columns: 1fr; } }
 
@@ -67,7 +66,7 @@
       border-radius: 6px; font-size: 13px; outline: none; background: #fff;
     }
     .field input:focus, .field textarea:focus, .field select:focus { border-color: #2563eb; }
-    .field textarea { resize: vertical; min-height: 62px; }
+    .field textarea { resize: vertical; min-height: 60px; }
 
     .color-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .color-chip {
@@ -82,8 +81,19 @@
       border: 1px solid #e2e8f0; background: #f8fafc;
       border-radius: 8px; padding: 12px; margin-bottom: 10px;
     }
-    .entry-card-top { overflow: hidden; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #334155; }
+    .entry-card-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #334155;
+    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .skill-row {
+      display: flex; gap: 6px; align-items: center; margin-bottom: 8px;
+    }
+    .skill-row input {
+      flex: 1; padding: 7px 10px; border: 1px solid #cbd5e1;
+      border-radius: 6px; font-size: 13px;
+    }
 
     /* CV Preview Paper */
     .preview-wrapper { display: flex; justify-content: center; }
@@ -112,10 +122,16 @@
       padding-bottom: 4px; margin-bottom: 10px;
     }
     .cv-text { font-size: 13.5px; line-height: 1.55; color: #334155; white-space: pre-line; }
-    .cv-item { margin-bottom: 12px; }
+    .cv-item { margin-bottom: 11px; }
     .cv-item-head { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; color: #0f172a; font-size: 14px; }
     .cv-item-sub { font-size: 13px; color: var(--accent); font-weight: 600; }
     .cv-item-period { font-size: 12.5px; color: #64748b; white-space: nowrap; }
+
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-tag {
+      background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
 
     /* Format 2: Modern Sidebar */
     .cv-paper.format-sidebar { padding: 0; display: grid; grid-template-columns: 245px 1fr; overflow: hidden; }
@@ -129,19 +145,22 @@
     .format-sidebar .cv-side .cv-contact { color: #e2e8f0; flex-direction: column; gap: 6px; font-size: 12px; }
     .format-sidebar .cv-side h3 { color: #fff; border-bottom-color: rgba(255,255,255,0.25); }
     .format-sidebar .cv-side .cv-text { color: #f1f5f9; font-size: 12.5px; }
+    .format-sidebar .cv-side .skill-tag {
+      background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.25);
+    }
     .format-sidebar .cv-main { padding: 32px 34px; }
     .format-sidebar .cv-header { border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
     .format-sidebar .cv-top { display: block; }
 
     /* Format 3: Compact ATS */
     .cv-paper.format-ats { padding: 32px 38px; }
-    .format-ats .cv-photo.visible { display: none; }
-    .format-ats .cv-header { border-bottom: 1.5px solid #0f172a; margin-bottom: 14px; }
-    .format-ats .cv-section { margin-bottom: 13px; }
-    .format-ats .cv-section h3 { border-bottom: 1px solid #94a3b8; font-size: 12px; }
+    .cv-paper.format-ats .cv-photo.visible { display: none; }
+    .cv-paper.format-ats .cv-header { border-bottom: 1.5px solid #0f172a; margin-bottom: 14px; }
+    .cv-paper.format-ats .cv-section { margin-bottom: 13px; }
+    .cv-paper.format-ats .cv-section h3 { border-bottom: 1px solid #94a3b8; font-size: 12px; }
 
-    /* Classic layout helpers */
-    .cv-paper.format-classic .cv-side-extra { display: none; }
+    /* Layout visibility */
+    .cv-paper.format-classic .cv-side-extra,
     .cv-paper.format-ats .cv-side-extra { display: none; }
     .cv-paper.format-sidebar .cv-main-extra { display: none; }
 
@@ -198,23 +217,29 @@
 
       <h2>Work Experience</h2>
       <div id="experienceList"></div>
-      <button type="button" class="btn-add" onclick="addExperience()">+ Add Experience</button>
+      <button type="button" class="btn-add" onclick="addItem('experience')">+ Add Experience</button>
 
       <h2>Education</h2>
       <div id="educationList"></div>
-      <button type="button" class="btn-add" onclick="addEducation()">+ Add Education</button>
+      <button type="button" class="btn-add" onclick="addItem('education')">+ Add Education</button>
 
-      <h2>Certifications & Projects</h2>
-      <div class="field"><textarea id="certifications" placeholder="Certifications, courses, or key projects..."></textarea></div>
+      <h2>Certifications</h2>
+      <div id="certificationsList"></div>
+      <button type="button" class="btn-add" onclick="addItem('certifications')">+ Add Certification</button>
+
+      <h2>Projects</h2>
+      <div id="projectsList"></div>
+      <button type="button" class="btn-add" onclick="addItem('projects')">+ Add Project</button>
 
       <h2>Skills</h2>
-      <div class="field"><textarea id="skills" placeholder="Networking, Windows Server, Cybersecurity, etc."></textarea></div>
+      <div id="skillsList"></div>
+      <button type="button" class="btn-add" onclick="addSkill()">+ Add Skill</button>
     </div>
 
     <!-- Right Side: Live Preview -->
     <div class="preview-wrapper">
       <div class="cv-paper format-classic" id="cvPreview">
-        <div class="cv-side" id="cvSide">
+        <div class="cv-side">
           <img id="p-photo-side" class="cv-photo" alt="Profile Photo" />
           <div class="cv-header">
             <div class="cv-name" id="p-name-side">Your Name</div>
@@ -227,11 +252,11 @@
           </div>
           <div class="cv-section cv-side-extra">
             <h3>Skills</h3>
-            <div class="cv-text" id="p-skills-side">List your technical and soft skills.</div>
+            <div id="p-skills-side" class="skill-tags"></div>
           </div>
           <div class="cv-section cv-side-extra">
             <h3>Certifications</h3>
-            <div class="cv-text" id="p-cert-side">Add relevant certifications or projects.</div>
+            <div id="p-cert-side"></div>
           </div>
         </div>
 
@@ -256,290 +281,26 @@
 
           <div class="cv-section">
             <h3>Work Experience</h3>
-            <div id="p-experience">Add your previous job roles and achievements.</div>
+            <div id="p-experience"></div>
           </div>
 
           <div class="cv-section">
             <h3>Education</h3>
-            <div id="p-education">Add your academic qualifications and certifications.</div>
+            <div id="p-education"></div>
           </div>
 
           <div class="cv-section cv-main-extra">
-            <h3>Certifications & Projects</h3>
-            <div class="cv-text" id="p-certifications">Add relevant certifications or projects.</div>
+            <h3>Certifications</h3>
+            <div id="p-certifications"></div>
+          </div>
+
+          <div class="cv-section">
+            <h3>Projects</h3>
+            <div id="p-projects"></div>
           </div>
 
           <div class="cv-section cv-main-extra">
             <h3>Skills</h3>
-            <div class="cv-text" id="p-skills">List your technical and soft skills.</div>
+            <div id="p-skills" class="skill-tags"></div>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'cv_builder_data_v3';
-    const basicFields = ['name', 'title', 'email', 'phone', 'location', 'summary', 'certifications', 'skills'];
-    const defaults = {
-      name: 'Your Name',
-      title: 'Your Job Title',
-      email: 'email@example.com',
-      phone: '+94 7X XXX XXXX',
-      location: 'City, Sri Lanka',
-      summary: 'Write a brief summary about your experience and career goals.',
-      certifications: 'Add relevant certifications or projects.',
-      skills: 'List your technical and soft skills.'
-    };
-
-    const themes = [
-      { id: 'navy', label: 'Navy', primary: '#0f172a', accent: '#2563eb' },
-      { id: 'emerald', label: 'Emerald', primary: '#064e3b', accent: '#059669' },
-      { id: 'crimson', label: 'Crimson', primary: '#450a0a', accent: '#dc2626' },
-      { id: 'indigo', label: 'Indigo', primary: '#1e1b4b', accent: '#4f46e5' }
-    ];
-
-    let state = {
-      format: 'classic',
-      theme: 'navy',
-      photo: '',
-      basic: {},
-      experience: [{ role: '', company: '', period: '', details: '' }],
-      education: [{ qualification: '', institute: '', period: '', details: '' }]
-    };
-
-    function escapeHtml(str = '') {
-      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    function renderThemeButtons() {
-      const row = document.getElementById('colorRow');
-      row.innerHTML = themes.map(t => `
-        <button type="button" class="color-chip ${state.theme === t.id ? 'active' : ''}" onclick="setTheme('${t.id}')">
-          <span class="swatch" style="background:${t.accent}"></span>${t.label}
-        </button>
-      `).join('');
-    }
-
-    function setTheme(themeId) {
-      state.theme = themeId;
-      const t = themes.find(x => x.id === themeId) || themes[0];
-      document.documentElement.style.setProperty('--primary', t.primary);
-      document.documentElement.style.setProperty('--accent', t.accent);
-      renderThemeButtons();
-      saveState();
-    }
-
-    function setFormat(format) {
-      state.format = format;
-      const paper = document.getElementById('cvPreview');
-      paper.className = `cv-paper format-${format}`;
-      document.getElementById('formatSelect').value = format;
-      renderPreview();
-      saveState();
-    }
-
-    function handlePhoto(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.photo = reader.result;
-        renderPreview();
-        saveState();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removePhoto() {
-      state.photo = '';
-      document.getElementById('photoInput').value = '';
-      renderPreview();
-      saveState();
-    }
-
-    function addExperience(item = { role: '', company: '', period: '', details: '' }) {
-      state.experience.push(item);
-      renderEditors();
-      renderPreview();
-      saveState();
-    }
-
-    function removeExperience(index) {
-      state.experience.splice(index, 1);
-      if (!state.experience.length) state.experience.push({ role: '', company: '', period: '', details: '' });
-      renderEditors();
-      renderPreview();
-      saveState();
-    }
-
-    function addEducation(item = { qualification: '', institute: '', period: '', details: '' }) {
-      state.education.push(item);
-      renderEditors();
-      renderPreview();
-      saveState();
-    }
-
-    function removeEducation(index) {
-      state.education.splice(index, 1);
-      if (!state.education.length) state.education.push({ qualification: '', institute: '', period: '', details: '' });
-      renderEditors();
-      renderPreview();
-      saveState();
-    }
-
-    function renderEditors() {
-      document.getElementById('experienceList').innerHTML = state.experience.map((exp, i) => `
-        <div class="entry-card">
-          <div class="entry-card-top">
-            <span>Experience #${i + 1}</span>
-            <button type="button" class="btn-remove" onclick="removeExperience(${i})">✕</button>
-          </div>
-          <div class="field"><label>Job Role</label><input value="${escapeHtml(exp.role)}" oninput="updateEntry('experience', ${i}, 'role', this.value)" placeholder="e.g. IT Support Technician" /></div>
-          <div class="grid-2">
-            <div class="field"><label>Company</label><input value="${escapeHtml(exp.company)}" oninput="updateEntry('experience', ${i}, 'company', this.value)" placeholder="Company Name" /></div>
-            <div class="field"><label>Period</label><input value="${escapeHtml(exp.period)}" oninput="updateEntry('experience', ${i}, 'period', this.value)" placeholder="2024 - Present" /></div>
-          </div>
-          <div class="field"><label>Key Responsibilities</label><textarea oninput="updateEntry('experience', ${i}, 'details', this.value)" placeholder="- Managed servers and workstations...">${escapeHtml(exp.details)}</textarea></div>
-        </div>
-      `).join('');
-
-      document.getElementById('educationList').innerHTML = state.education.map((edu, i) => `
-        <div class="entry-card">
-          <div class="entry-card-top">
-            <span>Education #${i + 1}</span>
-            <button type="button" class="btn-remove" onclick="removeEducation(${i})">✕</button>
-          </div>
-          <div class="field"><label>Degree / Diploma / Qualification</label><input value="${escapeHtml(edu.qualification)}" oninput="updateEntry('education', ${i}, 'qualification', this.value)" placeholder="e.g. BSc (Hons) Cyber Security" /></div>
-          <div class="grid-2">
-            <div class="field"><label>Institute / University</label><input value="${escapeHtml(edu.institute)}" oninput="updateEntry('education', ${i}, 'institute', this.value)" placeholder="Institute Name" /></div>
-            <div class="field"><label>Year / Period</label><input value="${escapeHtml(edu.period)}" oninput="updateEntry('education', ${i}, 'period', this.value)" placeholder="2023 - 2026" /></div>
-          </div>
-          <div class="field"><label>Notes (Optional)</label><input value="${escapeHtml(edu.details)}" oninput="updateEntry('education', ${i}, 'details', this.value)" placeholder="GPA, honours, or key modules" /></div>
-        </div>
-      `).join('');
-    }
-
-    function updateEntry(type, index, key, value) {
-      state[type][index][key] = value;
-      renderPreview();
-      saveState();
-    }
-
-    function renderPreview() {
-      basicFields.forEach(id => {
-        const val = state.basic[id] || '';
-        const text = val.trim() || defaults[id];
-        const el = document.getElementById('p-' + id);
-        if (el) el.textContent = text;
-      });
-
-      const setText = (id, key) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = (state.basic[key] || '').trim() || defaults[key];
-      };
-      setText('p-name-side', 'name');
-      setText('p-title-side', 'title');
-      setText('p-email-side', 'email');
-      setText('p-phone-side', 'phone');
-      setText('p-location-side', 'location');
-      setText('p-skills-side', 'skills');
-      setText('p-cert-side', 'certifications');
-
-      ['p-photo', 'p-photo-side'].forEach(id => {
-        const img = document.getElementById(id);
-        if (!img) return;
-        if (state.photo) {
-          img.src = state.photo;
-          img.classList.add('visible');
-        } else {
-          img.removeAttribute('src');
-          img.classList.remove('visible');
-        }
-      });
-
-      const expItems = state.experience.filter(e => e.role || e.company || e.period || e.details);
-      document.getElementById('p-experience').innerHTML = expItems.length
-        ? expItems.map(e => `
-            <div class="cv-item">
-              <div class="cv-item-head">
-                <span>${escapeHtml(e.role || 'Role')}</span>
-                <span class="cv-item-period">${escapeHtml(e.period)}</span>
-              </div>
-              ${e.company ? `<div class="cv-item-sub">${escapeHtml(e.company)}</div>` : ''}
-              ${e.details ? `<div class="cv-text" style="margin-top:4px;">${escapeHtml(e.details)}</div>` : ''}
-            </div>
-          `).join('')
-        : '<div class="cv-text">Add your previous job roles and achievements.</div>';
-
-      const eduItems = state.education.filter(e => e.qualification || e.institute || e.period || e.details);
-      document.getElementById('p-education').innerHTML = eduItems.length
-        ? eduItems.map(e => `
-            <div class="cv-item">
-              <div class="cv-item-head">
-                <span>${escapeHtml(e.qualification || 'Qualification')}</span>
-                <span class="cv-item-period">${escapeHtml(e.period)}</span>
-              </div>
-              ${e.institute ? `<div class="cv-item-sub">${escapeHtml(e.institute)}</div>` : ''}
-              ${e.details ? `<div class="cv-text" style="margin-top:3px;">${escapeHtml(e.details)}</div>` : ''}
-            </div>
-          `).join('')
-        : '<div class="cv-text">Add your academic qualifications and certifications.</div>';
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function loadState() {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved) {
-        state = {
-          format: saved.format || 'classic',
-          theme: saved.theme || 'navy',
-          photo: saved.photo || '',
-          basic: saved.basic || {},
-          experience: saved.experience?.length ? saved.experience : [{ role: '', company: '', period: '', details: '' }],
-          education: saved.education?.length ? saved.education : [{ qualification: '', institute: '', period: '', details: '' }]
-        };
-      }
-      basicFields.forEach(id => {
-        const el = document.getElementById(id);
-        el.value = state.basic[id] || '';
-        el.addEventListener('input', () => {
-          state.basic[id] = el.value;
-          renderPreview();
-          saveState();
-        });
-      });
-      renderThemeButtons();
-      setTheme(state.theme);
-      setFormat(state.format);
-      renderEditors();
-      renderPreview();
-    }
-
-    function resetForm() {
-      if (!confirm('Clear all CV fields?')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = {
-        format: 'classic',
-        theme: 'navy',
-        photo: '',
-        basic: {},
-        experience: [{ role: '', company: '', period: '', details: '' }],
-        education: [{ qualification: '', institute: '', period: '', details: '' }]
-      };
-      document.getElementById('photoInput').value = '';
-      basicFields.forEach(id => document.getElementById(id).value = '');
-      renderThemeButtons();
-      setTheme('navy');
-      setFormat('classic');
-      renderEditors();
-      renderPreview();
-    }
-
-    loadState();
-  </script>
-</body>
-</html>
