@@ -229,7 +229,7 @@
   <header>
     <h1>⚡ CV Builder</h1>
     <div class="actions">
-      <button type="button" class="btn-secondary" id="authBtn">Login</button>
+      <button type="button" class="btn-secondary" id="authBtn">Login with Google</button>
       <button type="button" class="btn-secondary" onclick="openTemplateModal()">🎨 Templates (100)</button>
       <button type="button" class="btn-secondary" onclick="resetForm()">Clear</button>
       <button type="button" class="btn-premium" onclick="openTemplateModal()">⭐ Premium</button>
@@ -419,7 +419,6 @@
   </div>
 
   <script>
-    // Global auth state updated by Firebase module below
     window.currentUser = null;
     window.isPremiumUser = false;
 
@@ -480,7 +479,7 @@
     }
 
     const CV_TEMPLATES = generateTemplates(100);
-    const STORAGE_KEY = 'cv_builder_data_v11';
+    const STORAGE_KEY = 'cv_builder_data_v12';
     const basicFields = ['name', 'title', 'email', 'phone', 'location', 'summary'];
     const allSections = ['summary', 'experience', 'education', 'certifications', 'projects', 'skills'];
     const defaults = {
@@ -577,7 +576,7 @@
 
       if (tpl.tier === 'premium') {
         if (!window.currentUser) {
-          alert('Please Login first to use Premium templates.');
+          alert('Please Login with Google first to use Premium templates.');
           return;
         }
         if (!window.isPremiumUser) {
@@ -953,28 +952,31 @@
     loadState();
   </script>
 
-  <!-- Firebase Auth & Firestore Integration -->
+  <!-- Firebase Google Sign-In & Firestore Integration -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth, onAuthStateChanged,
-      signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut
+      GoogleAuthProvider, signInWithPopup, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // 👇 ඔයාගේ Firebase Console එකෙන් ගත්ත config values මෙතනට දාන්න
     const firebaseConfig = {
       apiKey: "AIzaSyAQ8HopRQmqd8rfMDsCwXMLzePE-BgIdPY",
       authDomain: "cv-builder-lk.firebaseapp.com",
       projectId: "cv-builder-lk",
-      appId: "1:15924994639:web:2c5b3d3e704e6e24e8803a"
+      storageBucket: "cv-builder-lk.firebasestorage.app",
+      messagingSenderId: "15924994639",
+      appId: "1:15924994639:web:2c5b3d3e704e6e24e8803a",
+      measurementId: "G-2PC09XW3LE"
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
     const authBtn = document.getElementById("authBtn");
 
     authBtn.addEventListener("click", async () => {
@@ -985,23 +987,18 @@
         return;
       }
 
-      const email = prompt("Email address:");
-      if (!email) return;
-      const password = prompt("Password (min 6 characters):");
-      if (!password) return;
-
-      const isNew = confirm("Click OK to Register new account, Cancel to Login.");
       try {
-        if (isNew) {
-          const cred = await createUserWithEmailAndPassword(auth, email, password);
-          await setDoc(doc(db, "users", cred.user.uid), {
+        const cred = await signInWithPopup(auth, provider);
+        const userRef = doc(db, "users", cred.user.uid);
+        const snap = await getDoc(userRef);
+
+        if (!snap.exists()) {
+          await setDoc(userRef, {
             email: cred.user.email,
+            name: cred.user.displayName || "",
             is_premium: false,
             created_at: new Date().toISOString()
           });
-          alert("Account created!");
-        } else {
-          await signInWithEmailAndPassword(auth, email, password);
         }
       } catch (err) {
         alert(err.message);
@@ -1012,11 +1009,11 @@
       window.currentUser = user;
       if (!user) {
         window.isPremiumUser = false;
-        authBtn.textContent = "Login";
+        authBtn.textContent = "Login with Google";
         return;
       }
 
-      authBtn.textContent = "Account";
+      authBtn.textContent = "Checking...";
       try {
         const snap = await getDoc(doc(db, "users", user.uid));
         window.isPremiumUser = snap.exists() && snap.data().is_premium === true;
