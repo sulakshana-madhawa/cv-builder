@@ -136,6 +136,7 @@
       padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
     }
 
+    /* Format 2: Modern Sidebar */
     .cv-paper.format-sidebar { padding: 0; display: grid; grid-template-columns: 245px 1fr; overflow: hidden; }
     .format-sidebar .cv-side {
       background: var(--primary); color: #fff; padding: 32px 22px;
@@ -154,11 +155,16 @@
     .format-sidebar .cv-header { border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
     .format-sidebar .cv-top { display: block; }
 
+    /* Format 3: Compact ATS */
     .cv-paper.format-ats { padding: 32px 38px; }
     .cv-paper.format-ats .cv-photo.visible { display: none; }
     .cv-paper.format-ats .cv-header { border-bottom: 1.5px solid #0f172a; margin-bottom: 14px; }
     .cv-paper.format-ats .cv-section { margin-bottom: 13px; }
     .cv-paper.format-ats .cv-section h3 { border-bottom: 1px solid #94a3b8; font-size: 12px; }
+
+    /* Hide sidebar in Classic & ATS so header never duplicates */
+    .cv-paper.format-classic .cv-side,
+    .cv-paper.format-ats .cv-side { display: none; }
 
     .cv-paper.format-classic .cv-side-extra,
     .cv-paper.format-ats .cv-side-extra { display: none; }
@@ -337,7 +343,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'cv_builder_data_v6';
+    const STORAGE_KEY = 'cv_builder_data_v7';
     const basicFields = ['name', 'title', 'email', 'phone', 'location', 'summary'];
     const allSections = ['summary', 'experience', 'education', 'certifications', 'projects', 'skills'];
     const defaults = {
@@ -461,7 +467,8 @@
       renderEditors();
       renderPreview();
       saveState();
-      const lastCard = document.querySelector(`#${section}List .entry-card:last-child input`);
+      const containerId = section + 'List';
+      const lastCard = document.querySelector(`#${containerId} .entry-card:last-child input`);
       if (lastCard) {
         lastCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         lastCard.focus();
@@ -597,13 +604,11 @@
         }
       });
 
-      // Summary (auto-hide when empty or toggled off)
       const summaryVal = (state.basic.summary || '').trim();
       const showSummary = state.visibility.summary !== false && summaryVal.length > 0;
       setSectionHidden('sec-summary', !showSummary);
       document.getElementById('p-summary').textContent = summaryVal;
 
-      // Experience
       const expItems = state.experience.filter(e => e.role || e.company || e.period || e.details);
       const showExp = state.visibility.experience !== false && expItems.length > 0;
       setSectionHidden('sec-experience', !showExp);
@@ -618,7 +623,6 @@
         </div>
       `).join('');
 
-      // Education
       const eduItems = state.education.filter(e => e.qualification || e.institute || e.period || e.details);
       const showEdu = state.visibility.education !== false && eduItems.length > 0;
       setSectionHidden('sec-education', !showEdu);
@@ -633,7 +637,6 @@
         </div>
       `).join('');
 
-      // Certifications
       const certItems = state.certifications.filter(c => c.title || c.issuer || c.year);
       const showCert = state.visibility.certifications !== false && certItems.length > 0;
       setSectionHidden('sec-certifications', !showCert);
@@ -650,7 +653,6 @@
       document.getElementById('p-certifications').innerHTML = certHtml;
       document.getElementById('p-cert-side').innerHTML = certHtml;
 
-      // Projects
       const projItems = state.projects.filter(p => p.name || p.stack || p.details);
       const showProj = state.visibility.projects !== false && projItems.length > 0;
       setSectionHidden('sec-projects', !showProj);
@@ -664,7 +666,6 @@
         </div>
       `).join('');
 
-      // Skills
       const skillItems = state.skills.map(s => String(s || '').trim()).filter(Boolean);
       const showSkills = state.visibility.skills !== false && skillItems.length > 0;
       setSectionHidden('sec-skills', !showSkills);
