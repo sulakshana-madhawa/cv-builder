@@ -9,6 +9,7 @@
       --primary: #0f172a;
       --accent: #2563eb;
       --border: #cbd5e1;
+      --cv-font: 'Segoe UI', Arial, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
@@ -73,6 +74,14 @@
     .field input:focus, .field textarea:focus, .field select:focus { border-color: #2563eb; }
     .field textarea { resize: vertical; min-height: 60px; }
 
+    .tpl-active-banner {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 10px; display: flex;
+      justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .tpl-active-banner strong { font-size: 13px; color: #0f172a; display: block; }
+    .tpl-active-banner span { font-size: 11px; color: #475569; }
+
     .color-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .color-chip {
       display: flex; align-items: center; gap: 6px; padding: 6px 10px;
@@ -98,7 +107,47 @@
       border-radius: 6px; font-size: 13px;
     }
 
+    /* Template Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 980px; max-height: 88vh;
+      border-radius: 12px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .modal-head {
+      padding: 14px 20px; border-bottom: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .modal-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .modal-controls input, .modal-controls select {
+      padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;
+    }
+    .modal-body { padding: 18px 20px; overflow-y: auto; }
+    .tpl-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px;
+    }
+    .tpl-card {
+      border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px;
+      background: #fff; text-align: left; display: flex; flex-direction: column; gap: 8px;
+    }
+    .tpl-card.selected { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.25); }
+    .tpl-preview-bar {
+      height: 44px; border-radius: 7px; display: flex; overflow: hidden; border: 1px solid #e2e8f0;
+    }
+    .tpl-preview-bar .p-col { width: 32%; }
+    .tpl-preview-bar .a-col { flex: 1; display: flex; align-items: center; padding: 0 8px; color: #fff; font-size: 11px; font-weight: 700; }
+    .tpl-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
+    .badge-free { background: #dcfce7; color: #166534; }
+    .badge-premium { background: #fef3c7; color: #92400e; }
+
+    /* CV Preview Paper */
     .preview-wrapper { display: flex; justify-content: center; }
+    .cv-paper, .cv-paper * { font-family: var(--cv-font) !important; }
     .cv-paper {
       background: #fff; width: 100%; max-width: 794px; min-height: 1000px;
       padding: 40px 48px; border-radius: 4px;
@@ -106,7 +155,7 @@
     }
 
     .cv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
-    .cv-header { border-bottom: 2px solid var(--primary); padding-bottom: 14px; margin-bottom: 20px; flex: 1; }
+    .cv-header { border-bottom: 3px solid var(--primary); padding-bottom: 14px; margin-bottom: 20px; flex: 1; }
     .cv-name { font-size: 28px; font-weight: 700; color: var(--primary); }
     .cv-title { font-size: 16px; color: var(--accent); font-weight: 600; margin-top: 2px; }
     .cv-contact { font-size: 13px; color: #475569; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 12px; }
@@ -121,7 +170,7 @@
     .cv-section.is-hidden { display: none !important; }
     .cv-section h3 {
       font-size: 13px; text-transform: uppercase; letter-spacing: 1px;
-      color: var(--primary); border-bottom: 1px solid var(--border);
+      color: var(--primary); border-bottom: 2px solid var(--accent);
       padding-bottom: 4px; margin-bottom: 10px;
     }
     .cv-text { font-size: 13.5px; line-height: 1.55; color: #334155; white-space: pre-line; }
@@ -132,7 +181,7 @@
 
     .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .skill-tag {
-      background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;
+      background: #f1f5f9; color: var(--primary); border: 1px solid var(--accent);
       padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
     }
 
@@ -146,10 +195,10 @@
     .format-sidebar .cv-side .cv-name { color: #fff; font-size: 22px; text-align: center; }
     .format-sidebar .cv-side .cv-title { color: #e2e8f0; font-size: 13.5px; text-align: center; }
     .format-sidebar .cv-side .cv-contact { color: #e2e8f0; flex-direction: column; gap: 6px; font-size: 12px; }
-    .format-sidebar .cv-side h3 { color: #fff; border-bottom-color: rgba(255,255,255,0.25); }
+    .format-sidebar .cv-side h3 { color: #fff; border-bottom-color: rgba(255,255,255,0.35); }
     .format-sidebar .cv-side .cv-text { color: #f1f5f9; font-size: 12.5px; }
     .format-sidebar .cv-side .skill-tag {
-      background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.3);
     }
     .format-sidebar .cv-main { padding: 32px 34px; }
     .format-sidebar .cv-header { border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
@@ -158,9 +207,9 @@
     /* Format 3: Compact ATS */
     .cv-paper.format-ats { padding: 32px 38px; }
     .cv-paper.format-ats .cv-photo.visible { display: none; }
-    .cv-paper.format-ats .cv-header { border-bottom: 1.5px solid #0f172a; margin-bottom: 14px; }
+    .cv-paper.format-ats .cv-header { border-bottom: 2px solid var(--primary); margin-bottom: 14px; }
     .cv-paper.format-ats .cv-section { margin-bottom: 13px; }
-    .cv-paper.format-ats .cv-section h3 { border-bottom: 1px solid #94a3b8; font-size: 12px; }
+    .cv-paper.format-ats .cv-section h3 { border-bottom: 1px solid var(--border); font-size: 12px; }
 
     .cv-paper.format-classic .cv-side,
     .cv-paper.format-ats .cv-side { display: none; }
@@ -171,7 +220,7 @@
 
     @media print {
       body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      header, .editor { display: none !important; }
+      header, .editor, .modal-backdrop { display: none !important; }
       .container { display: block; margin: 0; padding: 0; max-width: 100%; }
       .cv-paper { box-shadow: none; min-height: auto; max-width: 100%; border-radius: 0; }
     }
@@ -182,6 +231,7 @@
   <header>
     <h1>⚡ CV Builder</h1>
     <div class="actions">
+      <button class="btn-secondary" onclick="openTemplateModal()">🎨 Templates (100)</button>
       <button class="btn-secondary" onclick="resetForm()">Clear</button>
       <button class="btn-premium" onclick="alert('Premium Templates & PayHere checkout will be added in Phase 2!')">⭐ Premium</button>
       <button class="btn-primary" onclick="window.print()">Download PDF</button>
@@ -191,17 +241,12 @@
   <div class="container">
     <div class="editor">
       <h2>Design & Format</h2>
-      <div class="field">
-        <label>Template Filter</label>
-        <select id="tplFilter" onchange="renderTemplateSelect()">
-          <option value="all">All (100)</option>
-          <option value="free">Free (20)</option>
-          <option value="premium">Premium (80)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Choose Template (100)</label>
-        <select id="tplSelect" onchange="applyTemplateById(this.value)"></select>
+      <div class="tpl-active-banner">
+        <div>
+          <strong id="activeTplLabel">#1 - Classic Header · Navy</strong>
+          <span id="activeTplMeta">FREE · Modern Sans</span>
+        </div>
+        <button type="button" class="btn-mini" onclick="openTemplateModal()">Browse</button>
       </div>
       <div class="field">
         <label>CV Format</label>
@@ -353,9 +398,30 @@
     </div>
   </div>
 
+  <!-- Template Gallery Modal -->
+  <div class="modal-backdrop" id="tplModal" onclick="if(event.target===this)closeTemplateModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Choose a CV Template (100)</h3>
+        <div class="modal-controls">
+          <input id="tplSearch" placeholder="Search color or layout..." oninput="renderTemplateGrid()" />
+          <select id="tplFilter" onchange="renderTemplateGrid()">
+            <option value="all">All (100)</option>
+            <option value="free">Free (20)</option>
+            <option value="premium">Premium (80)</option>
+          </select>
+          <button type="button" class="btn-secondary" onclick="closeTemplateModal()">Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="tpl-grid" id="tplGrid"></div>
+      </div>
+    </div>
+  </div>
+
   <script src="./templates.js"></script>
   <script>
-    const STORAGE_KEY = 'cv_builder_data_v8';
+    const STORAGE_KEY = 'cv_builder_data_v9';
     const basicFields = ['name', 'title', 'email', 'phone', 'location', 'summary'];
     const allSections = ['summary', 'experience', 'education', 'certifications', 'projects', 'skills'];
     const defaults = {
@@ -370,7 +436,9 @@
       { id: 'navy', label: 'Navy', primary: '#0f172a', accent: '#2563eb' },
       { id: 'emerald', label: 'Emerald', primary: '#064e3b', accent: '#059669' },
       { id: 'crimson', label: 'Crimson', primary: '#450a0a', accent: '#dc2626' },
-      { id: 'indigo', label: 'Indigo', primary: '#1e1b4b', accent: '#4f46e5' }
+      { id: 'indigo', label: 'Indigo', primary: '#1e1b4b', accent: '#4f46e5' },
+      { id: 'slate', label: 'Slate', primary: '#1e293b', accent: '#475569' },
+      { id: 'teal', label: 'Teal', primary: '#134e4a', accent: '#0d9488' }
     ];
 
     const emptyTemplates = {
@@ -393,7 +461,10 @@
       templateId: 'tpl-001',
       format: 'classic',
       theme: 'navy',
+      primaryColor: '#0f172a',
+      accentColor: '#2563eb',
       fontFamily: "'Segoe UI', Arial, sans-serif",
+      fontLabel: 'Modern Sans',
       photo: '',
       visibility: defaultVisibility(),
       basic: {},
@@ -408,18 +479,50 @@
       return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    function renderTemplateSelect() {
-      const filter = document.getElementById('tplFilter')?.value || 'all';
-      const select = document.getElementById('tplSelect');
-      if (!select || !Array.isArray(window.CV_TEMPLATES)) return;
+    function openTemplateModal() {
+      renderTemplateGrid();
+      document.getElementById('tplModal').classList.add('open');
+    }
 
-      const items = window.CV_TEMPLATES.filter(t => filter === 'all' ? true : t.tier === filter);
-      select.innerHTML = items.map(t =>
-        `<option value="${t.id}">#${t.number} - ${t.name} (${t.tier.toUpperCase()})</option>`
-      ).join('');
-      if (state.templateId && items.some(t => t.id === state.templateId)) {
-        select.value = state.templateId;
-      }
+    function closeTemplateModal() {
+      document.getElementById('tplModal').classList.remove('open');
+    }
+
+    function renderTemplateGrid() {
+      const grid = document.getElementById('tplGrid');
+      const templates = Array.isArray(window.CV_TEMPLATES) ? window.CV_TEMPLATES : [];
+      const filter = document.getElementById('tplFilter')?.value || 'all';
+      const q = (document.getElementById('tplSearch')?.value || '').trim().toLowerCase();
+
+      const filtered = templates.filter(t => {
+        if (filter !== 'all' && t.tier !== filter) return false;
+        if (!q) return true;
+        return `${t.number}${t.name} ${t.fontLabel}${t.tier}`.toLowerCase().includes(q);
+      });
+
+      grid.innerHTML = filtered.map(t => `
+        <button type="button" class="tpl-card ${state.templateId === t.id ? 'selected' : ''}" onclick="applyTemplateById('${t.id}')">
+          <div class="tpl-preview-bar">
+            <div class="p-col" style="background:${t.primary}"></div>
+            <div class="a-col" style="background:${t.accent}">#${t.number}</div>
+          </div>
+          <div class="tpl-meta">
+            <strong style="font-size:12.5px;color:#0f172a;">${escapeHtml(t.name)}</strong>
+            <span class="badge ${t.tier === 'free' ? 'badge-free' : 'badge-premium'}">${t.tier}</span>
+          </div>
+          <span style="font-size:11px;color:#64748b;">${escapeHtml(t.fontLabel)}</span>
+        </button>
+      `).join('') || '<p style="color:#64748b;">No templates match your filter.</p>';
+    }
+
+    function applyPalette(primary, accent, themeId = 'custom') {
+      state.theme = themeId;
+      state.primaryColor = primary;
+      state.accentColor = accent;
+      document.documentElement.style.setProperty('--primary', primary);
+      document.documentElement.style.setProperty('--accent', accent);
+      renderThemeButtons();
+      saveState();
     }
 
     function applyTemplateById(id) {
@@ -427,23 +530,32 @@
       if (!tpl) return;
 
       if (tpl.tier === 'premium') {
-        alert(`#${tpl.number} ${tpl.name} is a Premium template. PayHere + Supabase unlock will be wired next.`);
-        const select = document.getElementById('tplSelect');
-        if (select) select.value = state.templateId || 'tpl-001';
+        alert(`#${tpl.number}${tpl.name} is a Premium template. PayHere + Supabase unlock will be wired next.`);
         return;
       }
 
       state.templateId = tpl.id;
       state.fontFamily = tpl.fontFamily;
-      document.documentElement.style.setProperty('--primary', tpl.primary);
-      document.documentElement.style.setProperty('--accent', tpl.accent);
-
-      const paper = document.getElementById('cvPreview');
-      if (paper) paper.style.fontFamily = tpl.fontFamily;
+      state.fontLabel = tpl.fontLabel;
+      document.documentElement.style.setProperty('--cv-font', tpl.fontFamily);
+      applyPalette(tpl.primary, tpl.accent, tpl.colorId);
 
       const mappedFormat = tpl.layout === 'sidebar-left' ? 'sidebar' : tpl.layout === 'ats-clean' ? 'ats' : 'classic';
       setFormat(mappedFormat);
+      updateActiveTemplateBanner(tpl);
+      renderTemplateGrid();
+      closeTemplateModal();
       saveState();
+    }
+
+    function updateActiveTemplateBanner(tpl) {
+      const active = tpl || (window.CV_TEMPLATES || []).find(t => t.id === state.templateId);
+      const labelEl = document.getElementById('activeTplLabel');
+      const metaEl = document.getElementById('activeTplMeta');
+      if (active && labelEl && metaEl) {
+        labelEl.textContent = `#${active.number} -${active.name}`;
+        metaEl.textContent = `${active.tier.toUpperCase()} ·${active.fontLabel}`;
+      }
     }
 
     function toggleSection(section, isVisible) {
@@ -478,3 +590,99 @@
     }
 
     function setTheme(themeId) {
+      const t = themes.find(x => x.id === themeId) || themes[0];
+      applyPalette(t.primary, t.accent, t.id);
+    }
+
+    function setFormat(format) {
+      state.format = format;
+      document.getElementById('cvPreview').className = `cv-paper format-${format}`; document.getElementById('formatSelect').value = format; renderPreview(); saveState(); }  function handlePhoto(e) { const file = e.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { state.photo = reader.result; renderPreview(); saveState(); }; reader.readAsDataURL(file); }  function removePhoto() { state.photo = ''; document.getElementById('photoInput').value = ''; renderPreview(); saveState(); }  function addItem(section) { if (!Array.isArray(state[section])) state[section] = []; state[section].push(emptyTemplates[section]()); renderEditors(); renderPreview(); saveState(); const containerId = section + 'List'; const lastCard = document.querySelector(`#${containerId} .entry-card:last-child input`);
+      if (lastCard) {
+        lastCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        lastCard.focus();
+      }
+    }
+
+    function removeItem(section, index) {
+      state[section].splice(index, 1);
+      if (!state[section].length) state[section].push(emptyTemplates[section]());
+      renderEditors();
+      renderPreview();
+      saveState();
+    }
+
+    function updateItem(section, index, key, value) {
+      state[section][index][key] = value;
+      renderPreview();
+      saveState();
+    }
+
+    function addSkill() {
+      if (!Array.isArray(state.skills)) state.skills = [];
+      state.skills.push('');
+      renderEditors();
+      renderPreview();
+      saveState();
+      const inputs = document.querySelectorAll('#skillsList input');
+      if (inputs.length) {
+        const last = inputs[inputs.length - 1];
+        last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        last.focus();
+      }
+    }
+
+    function removeSkill(index) {
+      state.skills.splice(index, 1);
+      if (!state.skills.length) state.skills.push('');
+      renderEditors();
+      renderPreview();
+      saveState();
+    }
+
+    function updateSkill(index, value) {
+      state.skills[index] = value;
+      renderPreview();
+      saveState();
+    }
+
+    function renderEditors() {
+      document.getElementById('experienceList').innerHTML = state.experience.map((exp, i) => `
+        <div class="entry-card">
+          <div class="entry-card-top">
+            <span>Experience #${i + 1}</span>
+            <button type="button" class="btn-remove" onclick="removeItem('experience', ${i})">✕</button>
+          </div>
+          <div class="field"><label>Job Role</label><input value="${escapeHtml(exp.role)}" oninput="updateItem('experience', ${i}, 'role', this.value)" placeholder="e.g. IT Support Technician" /></div>
+          <div class="grid-2">
+            <div class="field"><label>Company</label><input value="${escapeHtml(exp.company)}" oninput="updateItem('experience', ${i}, 'company', this.value)" placeholder="Company Name" /></div>
+            <div class="field"><label>Period</label><input value="${escapeHtml(exp.period)}" oninput="updateItem('experience', ${i}, 'period', this.value)" placeholder="2024 - Present" /></div>
+          </div>
+          <div class="field"><label>Key Responsibilities</label><textarea oninput="updateItem('experience', ${i}, 'details', this.value)" placeholder="- Managed servers and workstations...">${escapeHtml(exp.details)}</textarea></div>
+        </div>
+      `).join('');
+
+      document.getElementById('educationList').innerHTML = state.education.map((edu, i) => `
+        <div class="entry-card">
+          <div class="entry-card-top">
+            <span>Education #${i + 1}</span>
+            <button type="button" class="btn-remove" onclick="removeItem('education', ${i})">✕</button>
+          </div>
+          <div class="field"><label>Degree / Diploma / Qualification</label><input value="${escapeHtml(edu.qualification)}" oninput="updateItem('education', ${i}, 'qualification', this.value)" placeholder="e.g. BSc (Hons) Cyber Security" /></div>
+          <div class="grid-2">
+            <div class="field"><label>Institute / University</label><input value="${escapeHtml(edu.institute)}" oninput="updateItem('education', ${i}, 'institute', this.value)" placeholder="Institute Name" /></div>
+            <div class="field"><label>Year / Period</label><input value="${escapeHtml(edu.period)}" oninput="updateItem('education', ${i}, 'period', this.value)" placeholder="2023 - 2026" /></div>
+          </div>
+          <div class="field"><label>Notes (Optional)</label><input value="${escapeHtml(edu.details)}" oninput="updateItem('education', ${i}, 'details', this.value)" placeholder="GPA, honours, or key modules" /></div>
+        </div>
+      `).join('');
+
+      document.getElementById('certificationsList').innerHTML = state.certifications.map((c, i) => `
+        <div class="entry-card">
+          <div class="entry-card-top">
+            <span>Certification #${i + 1}</span>
+            <button type="button" class="btn-remove" onclick="removeItem('certifications', ${i})">✕</button>
+          </div>
+          <div class="field"><label>Certificate Name</label><input value="${escapeHtml(c.title)}" oninput="updateItem('certifications', ${i}, 'title', this.value)" placeholder="e.g. Critical Infrastructure Protection" /></div>
+          <div class="grid-2">
+            <div class="field"><label>Issuer</label><input value="${escapeHtml(c.issuer)}" oninput="updateItem('certifications', ${i}, 'issuer', this.value)" placeholder="OPSWAT Academy" /></div>
+            <div class="field"><label>Year</label><input value
